@@ -1,16 +1,66 @@
-# React + Vite
+# Higher or Lower: Anime
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Juego web estilo _Higher or Lower_ donde tenés que adivinar qué anime tiene mejor puntaje.
 
-Currently, two official plugins are available:
+## Tecnologías
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React
+- Vite (JavaScript)
 
-## React Compiler
+## Cómo correr el proyecto
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Clonar el repositorio:
 
-## Expanding the Oxlint configuration
+   ```bash
+   git clone https://github.com/laugarciaa/HigherLowerAnime.git
+   cd HigherLowerAnime
+   ```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+2. Instalar dependencias:
+
+   ```bash
+   npm install
+   ```
+
+3. Levantar el servidor de desarrollo:
+   ```bash
+   npm run dev
+   ```
+
+## Estructura del proyecto
+
+```text
+src/
+├── components/   # Componentes reutilizables (AnimeCard, Leaderboard)
+├── data/         # Datos de prueba (mockData.js)
+├── services/     # Llamadas a la API (animeApi.js)
+├── App.jsx       # Lógica principal del juego
+└── main.jsx      # Punto de entrada
+```
+
+## Formato de datos de un anime
+
+Tanto los mocks como la API devuelven objetos con esta estructura:
+
+```js
+{
+  id: 1,
+  title: 'Fullmetal Alchemist: Brotherhood',
+  image: 'https://...',
+  score: 9.1,
+  year: 2009
+}
+```
+
+## Flujo de trabajo (GitHub Flow)
+
+1. Actualizar `main` antes de empezar:
+   ```bash
+   git checkout main
+   git pull origin main
+   ```
+2. Crear una rama para tu ticket:
+   ```bash
+   git checkout -b feat/nombre-del-ticket
+   ```
+3. Subir tus cambios y abrir un **Pull Request** hacia `main`.
