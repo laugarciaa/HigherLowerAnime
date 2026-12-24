@@ -37,8 +37,19 @@ export const MOCK_ANIMES = [
 ];
 
 export const MOCK_SCORES = [
-  { name: 'Jugador 1', streak: 8 },
-  { name: 'Jugador 2', streak: 5 },
-  { name: 'Jugador 3', streak: 3 },
-  { name: 'Jugador 4', streak: 1 },
+  {
+    id: 23122026,
+    streak: 21,
+    date: '23-12-2026',
+  },
+  {
+    id: 29122025,
+    streak: 15,
+    date: '26-12-2026',
+  },
+  {
+    id: 16102024,
+    streak: 8,
+    date: '23-12-2026',
+  },
 ];

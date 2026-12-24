@@ -1,4 +1,4 @@
-import './AnimeCard.css'
+import './AnimeCard.css';
 export default function AnimeCard({ anime, showScore, onGuess }) {
   return (
     <div className="anime-card">
