@@ -1,8 +1,10 @@
-const STORAGE_KEY = 'higherLowerHighScores';
+function getStorageKey(difficulty = 'easy') {
+  return `higherLowerHighScores_${difficulty}`;
+}
 
-export function getHighScores() {
+export function getHighScores(difficulty) {
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
+    const data = localStorage.getItem(getStorageKey(difficulty));
     if (!data) return [];
     return JSON.parse(data);
   } catch (error) {
@@ -11,10 +13,10 @@ export function getHighScores() {
   }
 }
 
-export function saveHighScore(streak) {
+export function saveHighScore(streak, difficulty) {
   if (streak <= 0) return;
 
-  const highScores = getHighScores();
+  const highScores = getHighScores(difficulty);
 
   const newScore = {
     id: Date.now(),
@@ -26,9 +28,12 @@ export function saveHighScore(streak) {
     .sort((a, b) => b.streak - a.streak)
     .slice(0, 10);
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(newHighScores));
+  localStorage.setItem(
+    getStorageKey(difficulty),
+    JSON.stringify(newHighScores),
+  );
 }
 
-export function clearHighScores() {
-  localStorage.removeItem(STORAGE_KEY);
+export function clearHighScores(difficulty) {
+  localStorage.removeItem(getStorageKey(difficulty));
 }

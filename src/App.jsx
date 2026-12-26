@@ -4,20 +4,43 @@ import HighScores from './components/HighScores';
 import { getAnimes } from './services/apiAnime.js';
 import { saveHighScore } from './utils/highScoresStorage';
 import { shuffle } from './utils/shuffle.js';
+import Menu from './components/Menu.jsx';
+import { DIFFICULTIES } from './data/difficulties.js';
 import './App.css';
 
-function shufflePages() {
-  return shuffle([1, 2, 3, 4, 5]);
+function shufflePages(difficulty) {
+  return shuffle(
+    Array.from({ length: DIFFICULTIES[difficulty].pages }, (_, i) => i + 1),
+  );
 }
 
 export default function App() {
   const [gameId, setGameId] = useState(0);
+  const [difficulty, setDifficulty] = useState('easy');
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  return <Game key={gameId} onRestart={() => setGameId(gameId + 1)} />;
+  return (
+    <>
+      {isPlaying ? (
+        <Game
+          key={gameId}
+          difficulty={difficulty}
+          onRestart={() => setGameId(gameId + 1)}
+          onBackToMenu={() => setIsPlaying(false)}
+        />
+      ) : (
+        <Menu
+          difficulty={difficulty}
+          onSelectDifficulty={setDifficulty}
+          onPlay={() => setIsPlaying(true)}
+        />
+      )}
+    </>
+  );
 }
 
-function Game({ onRestart }) {
-  const [pages, setPages] = useState(shufflePages);
+function Game({ difficulty, onRestart, onBackToMenu }) {
+  const [pages, setPages] = useState(() => shufflePages(difficulty));
   const [deck, setDeck] = useState([]);
   const [index, setIndex] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -45,7 +68,7 @@ function Game({ onRestart }) {
         if (pending.length) {
           setPages(pending);
         } else {
-          const cycle = shufflePages();
+          const cycle = shufflePages(difficulty);
 
           if (cycle[0] === pages[0]) cycle.push(cycle.shift());
           setPages(cycle);
@@ -58,7 +81,7 @@ function Game({ onRestart }) {
     }
 
     loadPage();
-  }, [deck, index, remaining, pages, gameOver, error]);
+  }, [deck, index, remaining, pages, gameOver, error, difficulty]);
 
   function handleGuess(choice) {
     const won =
@@ -70,14 +93,14 @@ function Game({ onRestart }) {
       setIndex(index + 1);
       setStreak(streak + 1);
     } else {
-      saveHighScore(streak);
+      saveHighScore(streak, difficulty);
       setGameOver(true);
     }
   }
 
   return (
     <div className="container">
-      <h1>Higher or Lower: Anime</h1>
+      <h1>Modo {DIFFICULTIES[difficulty].label}</h1>
       <p>¿Cuál tiene mejor puntaje?</p>
       <p>Racha: {streak}</p>
 
@@ -107,10 +130,13 @@ function Game({ onRestart }) {
       {gameOver && (
         <div className="game-over">
           <p>¡Perdiste, suerte la próxima!</p>
+          <button type="button" onClick={onBackToMenu}>
+            Volver al menú
+          </button>
           <button type="button" onClick={onRestart}>
             Nueva partida
           </button>
-          <HighScores />
+          <HighScores difficulty={difficulty} />
         </div>
       )}
     </div>

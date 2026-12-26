@@ -1,18 +1,21 @@
 import './HighScores.css';
 import { getHighScores, clearHighScores } from '../utils/highScoresStorage';
 import { useState } from 'react';
+import { DIFFICULTIES } from '../data/difficulties';
 
-export default function HighScores() {
-  const [highScores, setHighScores] = useState(getHighScores());
+export default function HighScores({ difficulty }) {
+  const [highScores, setHighScores] = useState(() => getHighScores(difficulty));
 
   function handleClear() {
-    clearHighScores();
-    setHighScores([]);
+    if (confirm('Borrar tu historial?')) {
+      clearHighScores(difficulty);
+      setHighScores([]);
+    }
   }
 
   return (
     <section className="high-scores">
-      <h2>Historial de récords</h2>
+      <h2>Historial de récords - {DIFFICULTIES[difficulty].label}</h2>
       {highScores.length === 0 ? (
         <p className="high-scores-empty">Aún no hay récords.</p>
       ) : (
