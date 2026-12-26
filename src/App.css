@@ -1,3 +1,87 @@
+html {
+  background-color: #0b0b0f;
+}
+
+/* Capa 1: centro oscuro con luz muy sutil para que no quede un gris plano */
+html::before {
+  content: '';
+  position: fixed;
+  inset: -40px;
+  background-image:
+    radial-gradient(
+      circle at center,
+      rgba(16, 20, 30, 0.72) 0%,
+      rgba(10, 10, 14, 0.92) 70%
+    ),
+    url('/fondo-local/Fondo.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(36px) brightness(0.45) saturate(1.2);
+  z-index: 0;
+  pointer-events: none;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  background: transparent;
+}
+
+/* Capa 2: costado izquierdo fundido suavemente hacia el centro */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((100vw - 600px) / 2);
+  background-image: url('/fondo-local/Fondo.jpeg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Capa 3: costado derecho espejeado (el mismo mask se espejea junto con la foto) */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: calc((100vw - 600px) / 2);
+  background-image: url('/fondo-local/Fondo.jpeg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  transform: scaleX(-1);
+  -webkit-mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+#root {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 1100px) {
+  body::before,
+  body::after {
+    display: none;
+  }
+}
+
 .container {
   max-width: 900px;
   margin: 0 auto;

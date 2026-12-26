@@ -7,13 +7,12 @@ import { shuffle } from './utils/shuffle.js';
 import './App.css';
 
 function shufflePages() {
-  return shuffle([1]);
+  return shuffle([1, 2, 3, 4, 5]);
 }
 
 export default function App() {
   const [gameId, setGameId] = useState(0);
 
-  // Cambiar la key reinicia todos los estados de la partida.
   return <Game key={gameId} onRestart={() => setGameId(gameId + 1)} />;
 }
 
@@ -31,7 +30,6 @@ function Game({ onRestart }) {
   const remaining = deck.length - index - 2;
 
   useEffect(() => {
-    // Cargar al empezar o cuando queden cinco cartas sin mostrar.
     if (remaining > 5 || loading.current || gameOver || error) return;
 
     async function loadPage() {
@@ -40,8 +38,6 @@ function Game({ onRestart }) {
         const animes = await getAnimes(pages[0]);
         const newDeck = shuffle(animes);
 
-        // Descartar solo las cartas ya usadas al iniciar la petición.
-        // Si hubo aciertos durante la espera, conservar ese avance.
         setDeck([...deck.slice(index), ...newDeck]);
         setIndex((current) => current - index);
 
@@ -50,7 +46,7 @@ function Game({ onRestart }) {
           setPages(pending);
         } else {
           const cycle = shufflePages();
-          // Evitar repetir la última página al empezar otro ciclo.
+
           if (cycle[0] === pages[0]) cycle.push(cycle.shift());
           setPages(cycle);
         }
