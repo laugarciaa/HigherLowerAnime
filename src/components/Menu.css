@@ -1,0 +1,82 @@
+.menu {
+  background-color: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 2rem 1.5rem;
+  width: 100%;
+  max-width: 420px;
+  margin: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+
+.menu-title {
+  font-size: 1.7rem;
+}
+
+.menu-difficulties {
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.menu-difficulties button {
+  flex: 1;
+  padding: 0.6rem 0.5rem;
+  font-weight: bold;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.1s;
+}
+
+.menu-difficulties button:hover {
+  background-color: #3a3a3a;
+  transform: scale(1.02);
+}
+
+.menu-difficulties button.active {
+  border-color: #00fff2d0;
+  color: #00fff2d0;
+  background-color: #2a2a2a;
+}
+
+.menu-description {
+  color: #aaa;
+  font-size: 0.95rem;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.menu-actions button {
+  width: 100%;
+  padding: 0.7rem;
+  font-weight: bold;
+  transition:
+    background-color 0.2s,
+    transform 0.1s;
+}
+
+.menu-actions button:hover {
+  background-color: #3a3a3a;
+  transform: scale(1.02);
+}
+
+.menu-actions .menu-play {
+  border-color: #00fff2d0;
+  color: #00fff2d0;
+  font-size: 1.05rem;
+}
+
+.menu .high-scores {
+  margin: 0.4rem 0 0;
+  max-width: 100%;
+}
