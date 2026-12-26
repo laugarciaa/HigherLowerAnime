@@ -1,67 +1,82 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AnimeCard from './components/AnimeCard';
-import { MOCK_ANIMES } from './data/mockData';
-import './App.css';
-import { saveHighScore } from './utils/highScoresStorage';
 import HighScores from './components/HighScores';
+import { getAnimes } from './services/apiAnime.js';
+import { saveHighScore } from './utils/highScoresStorage';
+import { shuffle } from './utils/shuffle.js';
+import './App.css';
 
-function getRandomAnime(animes, excludeIds = []) {
-  const available = animes.filter((anime) => !excludeIds.includes(anime.id));
-
-  if (available.length === 0) {
-    return animes[Math.floor(Math.random() * animes.length)];
-  }
-  const randomIndex = Math.floor(Math.random() * available.length);
-  return available[randomIndex];
+function shufflePages() {
+  return shuffle([1]);
 }
 
 export default function App() {
-  const [currentAnime, setCurrentAnime] = useState(() =>
-    getRandomAnime(MOCK_ANIMES),
-  );
+  const [gameId, setGameId] = useState(0);
 
-  const [nextAnime, setNextAnime] = useState(() =>
-    getRandomAnime(MOCK_ANIMES, [currentAnime.id]),
-  );
+  // Cambiar la key reinicia todos los estados de la partida.
+  return <Game key={gameId} onRestart={() => setGameId(gameId + 1)} />;
+}
 
+function Game({ onRestart }) {
+  const [pages, setPages] = useState(shufflePages);
+  const [deck, setDeck] = useState([]);
+  const [index, setIndex] = useState(0);
   const [streak, setStreak] = useState(0);
-
   const [gameOver, setGameOver] = useState(false);
+  const [error, setError] = useState(false);
+  const loading = useRef(false);
+
+  const currentAnime = deck[index];
+  const nextAnime = deck[index + 1];
+  const remaining = deck.length - index - 2;
+
+  useEffect(() => {
+    // Cargar al empezar o cuando queden cinco cartas sin mostrar.
+    if (remaining > 5 || loading.current || gameOver || error) return;
+
+    async function loadPage() {
+      loading.current = true;
+      try {
+        const animes = await getAnimes(pages[0]);
+        const newDeck = shuffle(animes);
+
+        // Descartar solo las cartas ya usadas al iniciar la petición.
+        // Si hubo aciertos durante la espera, conservar ese avance.
+        setDeck([...deck.slice(index), ...newDeck]);
+        setIndex((current) => current - index);
+
+        const pending = pages.slice(1);
+        if (pending.length) {
+          setPages(pending);
+        } else {
+          const cycle = shufflePages();
+          // Evitar repetir la última página al empezar otro ciclo.
+          if (cycle[0] === pages[0]) cycle.push(cycle.shift());
+          setPages(cycle);
+        }
+      } catch {
+        setError(true);
+      } finally {
+        loading.current = false;
+      }
+    }
+
+    loadPage();
+  }, [deck, index, remaining, pages, gameOver, error]);
 
   function handleGuess(choice) {
-    const isHigherOrEqual = nextAnime.score >= currentAnime.score;
-    const isLowerOrEqual = nextAnime.score <= currentAnime.score;
-
     const won =
-      (choice === 'higher' && isHigherOrEqual) ||
-      (choice === 'lower' && isLowerOrEqual);
+      choice === 'higher'
+        ? nextAnime.score >= currentAnime.score
+        : nextAnime.score <= currentAnime.score;
 
     if (won) {
-      setStreak((prev) => prev + 1);
-
-      const newCurrent = nextAnime;
-
-      const newNext = getRandomAnime(MOCK_ANIMES, [
-        newCurrent.id,
-        currentAnime.id,
-      ]);
-
-      setCurrentAnime(newCurrent);
-      setNextAnime(newNext);
+      setIndex(index + 1);
+      setStreak(streak + 1);
     } else {
       saveHighScore(streak);
       setGameOver(true);
     }
-  }
-
-  function handleRestart() {
-    const first = getRandomAnime(MOCK_ANIMES);
-    const second = getRandomAnime(MOCK_ANIMES, [first.id]);
-
-    setCurrentAnime(first);
-    setNextAnime(second);
-    setStreak(0);
-    setGameOver(false);
   }
 
   return (
@@ -70,25 +85,35 @@ export default function App() {
       <p>¿Cuál tiene mejor puntaje?</p>
       <p>Racha: {streak}</p>
 
-      <div className="duel">
-        <AnimeCard anime={currentAnime} showScore={true} />
+      {nextAnime ? (
+        <div className="duel">
+          <AnimeCard anime={currentAnime} showScore={true} />
+          <span className="vs">VS</span>
+          <AnimeCard
+            anime={nextAnime}
+            showScore={gameOver}
+            onGuess={handleGuess}
+          />
+        </div>
+      ) : (
+        !error && <p role="status">Cargando animes…</p>
+      )}
 
-        <span className="vs">VS</span>
+      {error && !gameOver && (
+        <div className="game-over">
+          <p>No se pudo cargar la página {pages[0]}.</p>
+          <button type="button" onClick={() => setError(false)}>
+            Reintentar
+          </button>
+        </div>
+      )}
 
-        <AnimeCard
-          anime={nextAnime}
-          showScore={gameOver}
-          onGuess={handleGuess}
-        />
-      </div>
       {gameOver && (
         <div className="game-over">
-          <p>Perdiste, suerte la próxima!</p>
-
-          <button type="button" onClick={handleRestart}>
+          <p>¡Perdiste, suerte la próxima!</p>
+          <button type="button" onClick={onRestart}>
             Nueva partida
           </button>
-
           <HighScores />
         </div>
       )}
